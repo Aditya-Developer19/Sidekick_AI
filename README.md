@@ -32,22 +32,24 @@
 
  
 
-1. [Introduction](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-introduction)
-2. [The Problem](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-the-problem)
-3. [The Solution](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-the-solution-why-sidekick-ai-is-a-game-changer)
-4. [What Sidekick Can Do](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-what-sidekick-can-do)
-5. [Key Features](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-key-features)
-6. [Architecture](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-architecture)
-7. [The Toolbelt](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-the-toolbelt)
-8. [Tech Stack](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-tech-stack)
-9. [Project Structure](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-project-structure)
-10. [Getting Started](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-getting-started)
-11. [Usage Guide](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-usage-guide)
-12. [Configuration](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-configuration)
-13. [Security Notes](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-security-notes)
-14. [Troubleshooting](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-troubleshooting)
-15. [Roadmap](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-roadmap)
-16. [Author](https://claude.ai/chat/9091af15-0ee2-4ba7-90dd-570f281c8622#-author)
+## 📑 Table of Contents
+
+1. [Introduction](#-introduction)
+2. [The Problem](#-the-problem)
+3. [The Solution](#-the-solution-why-sidekick-ai-is-a-game-changer)
+4. [What Sidekick Can Do](#-what-sidekick-can-do)
+5. [Key Features](#-key-features)
+6. [Architecture](#-architecture)
+7. [The Toolbelt](#-the-toolbelt)
+8. [Tech Stack](#-tech-stack)
+9. [Project Structure](#-project-structure)
+10. [Getting Started](#-getting-started)
+11. [Usage Guide](#-usage-guide)
+12. [Configuration](#-configuration)
+13. [Security Notes](#-security-notes)
+14. [Troubleshooting](#-troubleshooting)
+15. [Roadmap](#-roadmap)
+16. [Author](#-author)
 
  
 
