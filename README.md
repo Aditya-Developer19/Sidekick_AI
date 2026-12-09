@@ -12,7 +12,12 @@
 
  
 
-[Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white) [LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C) [Gemini](https://img.shields.io/badge/LLM-Gemini%203.5%20Flash-4285F4?logo=google&logoColor=white) [Playwright](https://img.shields.io/badge/Browser-Playwright-2EAD33?logo=playwright&logoColor=white) [Gradio](https://img.shields.io/badge/UI-Gradio-FF7C00) [uv](https://img.shields.io/badge/Package%20Manager-uv-DE5FE9)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-1C3C3C)
+![Gemini](https://img.shields.io/badge/LLM-Gemini%203.5%20Flash-4285F4?logo=google&logoColor=white)
+![Playwright](https://img.shields.io/badge/Browser-Playwright-2EAD33?logo=playwright&logoColor=white)
+![Gradio](https://img.shields.io/badge/UI-Gradio-FF7C00)
+![uv](https://img.shields.io/badge/Package%20Manager-uv-DE5FE9)
 
  
 
