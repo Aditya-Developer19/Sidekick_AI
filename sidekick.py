@@ -2,13 +2,14 @@ import os
 from typing import Annotated
 from typing_extensions import TypedDict
 from langgraph.graph import StateGraph, START, END
+from langgraph.types import interrupt, Command
 from langgraph.graph.message import add_messages
 from dotenv import load_dotenv
 from langgraph.prebuilt import ToolNode
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.checkpoint.memory import MemorySaver
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
-from typing import List, Any, Optional, Dict
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
+from typing import List, Any, Optional, Dict, Callable, Awaitable
 from pydantic import BaseModel, Field
 from sidekick_tools import playwright_tools, other_tools
 import uuid
@@ -35,10 +36,10 @@ class EvaluatorOutput(BaseModel):
 
 
 class Sidekick:
-    def __init__(self):
+    def __init__(self, tools: Optional[List[Any]] = None):
         self.worker_llm_with_tools = None
         self.evaluator_llm_with_output = None
-        self.tools = None
+        self.tools = tools
         self.llm_with_tools = None
         self.graph = None
         self.sidekick_id = str(uuid.uuid4())
@@ -47,8 +48,11 @@ class Sidekick:
         self.playwright = None
 
     async def setup(self):
-        self.tools, self.browser, self.playwright = await playwright_tools()
-        self.tools += await other_tools()
+        # The original Gradio app keeps its local Playwright/toolkit behavior.
+        # The API injects MCP-discovered tools instead, so it never imports local tools directly.
+        if self.tools is None:
+            self.tools, self.browser, self.playwright = await playwright_tools()
+            self.tools += await other_tools()
         worker_llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", api_key=os.getenv("GEMINI_API_KEY"))
         self.worker_llm_with_tools = worker_llm.bind_tools(self.tools)
         evaluator_llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash", api_key=os.getenv("GEMINI_API_KEY"))
@@ -208,6 +212,65 @@ class Sidekick:
         reply = {"role": "assistant", "content": result["messages"][-2].content}
         feedback = {"role": "assistant", "content": result["messages"][-1].content}
         return history + [user, reply, feedback]
+
+    async def run_with_events(
+        self,
+        message: str,
+        success_criteria: str,
+        emit: Callable[..., Awaitable[None]],
+        max_steps: int = 8,
+        resume: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Execute the real graph and surface safe node-level progress to an API caller."""
+        config = {
+            "configurable": {"thread_id": self.sidekick_id},
+            "recursion_limit": max_steps,
+        }
+        state: Any = Command(resume=resume) if resume is not None else {
+            "messages": [HumanMessage(content=message)],
+            "success_criteria": success_criteria or "The answer should be clear and accurate",
+            "feedback_on_work": None,
+            "success_criteria_met": False,
+            "user_input_needed": False,
+        }
+        final_answer = ""
+        feedback = ""
+        async for update in self.graph.astream(state, config=config, stream_mode="updates"):
+            for node_name, payload in update.items():
+                messages = payload.get("messages", []) if isinstance(payload, dict) else []
+                if node_name == "worker" and messages:
+                    response = messages[-1]
+                    calls = getattr(response, "tool_calls", []) or []
+                    if calls:
+                        await emit("tool_call_requested", "Worker requested MCP tool calls", tools=[{"name": call.get("name", "tool"), "args": call.get("args", {})} for call in calls])
+                    else:
+                        final_answer = str(getattr(response, "content", ""))
+                        await emit("plan", "Worker prepared a candidate answer")
+                elif node_name == "tools":
+                    tool_results = [str(item.content)[:600] for item in messages if isinstance(item, ToolMessage)]
+                    await emit("tool_result", "MCP tool calls completed", results=tool_results)
+                elif node_name == "evaluator":
+                    feedback = str(payload.get("feedback_on_work", ""))
+                    await emit(
+                        "evaluation_result",
+                        "Evaluator reviewed the candidate answer",
+                        passed=bool(payload.get("success_criteria_met")),
+                        user_input_needed=bool(payload.get("user_input_needed")),
+                        feedback=feedback,
+                    )
+        snapshot = await self.graph.aget_state(config)
+        if snapshot.tasks and any(task.interrupts for task in snapshot.tasks):
+            interrupt_value = snapshot.tasks[0].interrupts[0].value
+            await emit("approval_required", "Approval is required before this MCP action can run", **interrupt_value)
+            return {"paused": True, "answer": final_answer, "feedback": feedback}
+        values = snapshot.values
+        return {
+            "answer": final_answer,
+            "feedback": feedback,
+            "passed": values.get("success_criteria_met", False),
+            "user_input_needed": values.get("user_input_needed", False),
+            "paused": False,
+        }
 
     def cleanup(self):
         if self.browser:
